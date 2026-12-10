@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="200 张英语词根词缀卡：45 个前缀、50 个后缀、105 个词根；彩色拆词、双语例句、翻卡复习。">
+<meta name="theme-color" content="#193b34">
+<title>拆词记｜200 张英语词根词缀卡</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#study">跳到卡片</a>
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="identity" href="./" aria-label="拆词记首页"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>拆词记 <small>WORD PARTS</small></span></a>
+    <div class="top-right"><button class="like-link" type="button" id="topStars">☆ 收藏 <b id="savedCount">0</b></button><button class="btn small primary" type="button" id="topReview">开始复习</button></div>
+  </div>
+</header>
+<main id="study" class="wrap">
+<section class="hero" aria-labelledby="hero-title">
+  <div>
+    <p class="eyebrow">英语构词 · 200 张口袋卡片</p>
+    <h1 id="hero-title">看懂单词<span>，</span><br>从拆词开始<span>。</span></h1>
+    <p class="hero-copy">每张卡学一个词根或词缀，读 3 个实用例词和 1 句双语例句。先看常用前缀，再练后缀和词根。</p>
+    <div class="hero-cta"><button type="button" class="btn primary large" id="startReview">复习 10 张</button><button type="button" class="btn secondary large" id="prefixJump">先看前缀</button></div>
+  </div>
+  <aside class="hero-demo" aria-label="彩色拆词示例">
+    <div class="sample-top"><span>一分钟拆词</span><span class="sample-number">构词示例</span></div>
+    <div class="sample-word" lang="en"><mark class="part prefix">un</mark><mark class="part root">help</mark><mark class="part suffix">ful</mark></div>
+    <p class="sample-trans">没有帮助的</p>
+    <div class="legend" aria-label="颜色图例"><span class="label prefix">前缀 · 不</span><span class="label root">词根 · 帮助</span><span class="label suffix">后缀 · 有……的</span></div>
+    <p class="sample-sentence" lang="en">That comment was <strong>unhelpful</strong>.</p>
+    <p class="sample-cn">那句评论没什么帮助。</p>
+  </aside>
+</section>
+<div class="study-grid" id="browse">
+  <aside class="rail" aria-label="学习分类">
+    <div class="rail-card">
+      <h2>卡片目录</h2>
+      <nav aria-label="卡片类型" id="tabs">
+        <button type="button" class="tab active" data-tab="all" aria-pressed="true"><span><i class="dot all"></i>全部卡片</span><b>200</b></button>
+        <button type="button" class="tab" data-tab="prefix" aria-pressed="false"><span><i class="dot prefix"></i>前缀</span><b>45</b></button>
+        <button type="button" class="tab" data-tab="suffix" aria-pressed="false"><span><i class="dot suffix"></i>后缀</span><b>50</b></button>
+        <button type="button" class="tab" data-tab="root" aria-pressed="false"><span><i class="dot root"></i>词根</span><b>105</b></button>
+        <button type="button" class="tab" data-tab="saved" aria-pressed="false"><span><i class="dot saved"></i>收藏</span><b id="railSaved">0</b></button>
+      </nav>
+    </div>
+    <div class="rail-card progress">
+      <div class="rail-head"><h2>学习记录</h2><span id="dueCount">待复习 0</span></div>
+      <p><strong id="progressCount">0</strong> / 200 张已练习</p><progress id="progressBar" value="0" max="200" aria-label="已复习卡片数量"></progress>
+      <small>进度保存在当前浏览器，不跨设备同步。</small>
+    </div>
+    <div class="rail-card guide">
+      <h2>怎么学</h2>
+      <p>先猜颜色标出的部分是什么意思，再读整词和例句。词根中的「词源线索」只帮助联想，不表示现代英语可以照字面硬拆。</p>
+    </div>
+  </aside>
+  <section class="library" aria-labelledby="libtitle">
+    <header class="lib-head">
+      <div><p class="eyebrow">THE CARD LIBRARY</p><h2 id="libtitle">全部卡片</h2><p id="libnote">前缀 → 后缀 → 词根；先学能在日常对话里用到的。</p></div>
+      <span id="matchCount" class="count-chip" aria-live="polite">200 张</span>
+    </header>
+    <div class="toolbar"><label for="search" class="sr-only">搜索卡片</label><div class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="10.5" cy="10.5" r="6"></circle><path d="m15 15 5 5"></path></svg><input id="search" type="search" autocomplete="off" placeholder="搜索 re-、comp、重新、合并…"></div><button class="btn secondary" id="sectionReview" type="button">复习当前列表</button></div>
+    <div id="rootsFilter" class="subfilters" hidden><button type="button" class="sub active" data-scope="both">全部词根</button><button type="button" class="sub" data-scope="m">独立词基</button><button type="button" class="sub" data-scope="h">词源／构词成分</button></div>
+    <div id="cards" class="cards"></div>
+    <div id="empty" class="empty" hidden></div>
+    <div class="pager" id="pager"><button class="btn secondary" id="prevPage" type="button">上一页</button><span id="pageLabel"></span><button class="btn secondary" id="nextPage" type="button">下一页</button></div>
+    <noscript>请开启 JavaScript 才能浏览和复习卡片。</noscript>
+  </section>
+</div>
+<footer class="foot">
+  <p>常见例词按会话、学习和工作实用性精选，不是 corpus 词频排名。部分较少见词只用来说明构词规律。每张只给例句所需的主要词义；词缀、变体和构词成分按学习组计数。</p>
+  <p>参考：<a href="https://dictionary.cambridge.org/grammar/british-grammar/prefixes">Cambridge · 前缀</a> · <a href="https://dictionary.cambridge.org/grammar/british-grammar/suffixes">Cambridge · 后缀</a> · <a href="https://www.oxfordlearnersdictionaries.co.uk/about/oxford3000.html">Oxford 3000 · 选词原则</a> · <a href="https://www.etymonline.com/">Online Etymology Dictionary · 词源</a></p>
+</footer>
+</main>
+<dialog id="review" aria-labelledby="reviewTitle">
+  <div class="dialog-head"><p class="eyebrow" id="reviewTitle">翻卡复习</p><button class="btn secondary small" id="closeReview" type="button">关闭</button></div>
+  <div id="reviewBody"></div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="deck-data.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>

@@ -1,0 +1,32 @@
+(function(g){
+  'use strict';
+  const DAY=864e5, DELAYS=[1,3,7,14,30];
+  const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[‐‑–—]/g,'-').trim();
+  const compact=s=>norm(s).replace(/-/g,'');
+  function pick(deck,state,{tab='all',scope='both',query=''}={}){
+    const terms=norm(query).split(/\s+/).filter(Boolean).map(compact).filter(Boolean);
+    return deck.filter(c=>{
+      if(tab==='saved'&&!state.saved[c.id])return false;
+      if(['prefix','suffix','root'].includes(tab)&&tab!==c.category)return false;
+      if(tab==='root'&&scope!=='both'&&scope!==c.group)return false;
+      if(!terms.length)return true;
+      const hay=compact([c.form,c.meaning,...c.examples.flatMap(x=>[x.word,x.gloss]),c.sentence,c.translation].join(' '));
+      return terms.every(w=>hay.includes(w));
+    });
+  }
+  function queue(list,seen,now=Date.now(),limit=10){
+    const due=[], fresh=[], later=[];
+    for(const x of list){const prev=seen[x.id];(prev?(prev.due<=now?due:later):fresh).push(x);}
+    due.sort((a,b)=>seen[a.id].due-seen[b.id].due);
+    later.sort((a,b)=>seen[a.id].due-seen[b.id].due);
+    const preferred=[...due,...fresh];
+    return (preferred.length?preferred:later).slice(0,limit);
+  }
+  function grade(previous,remember,now=Date.now()){
+    const n=remember?Math.min((previous?.level||0)+1,DELAYS.length):0;
+    return {level:n,due:now+(remember?DAY*DELAYS[n-1]:10*60e3)};
+  }
+  const numberDue=(seen,now=Date.now())=>Object.values(seen).filter(x=>x.due<=now).length;
+  const api={pick,queue,grade,numberDue};
+  if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.ReviewEngine=api;
+})(typeof window==='object'?window:globalThis);
