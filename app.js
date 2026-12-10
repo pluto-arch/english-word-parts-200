@@ -10,15 +10,15 @@ function load(){
   return {saved:Object.fromEntries(Object.entries(x.saved||{}).filter(([id,v])=>ids.has(id)&&v===true)),seen:Object.fromEntries(Object.entries(x.seen||{}).filter(([id,v])=>ids.has(id)&&v&&Number.isFinite(v.due)&&Number.isInteger(v.level)&&v.level>=0&&v.level<=5))};
  }catch(_){return {saved:{},seen:{}};}
 }
-const state=load();
-let warned=false;
+let state=load();
+let warned=false,storageUnavailable=false;
 function persist(){
  try{localStorage.setItem(key,JSON.stringify(state));}
- catch(_){if(!warned){toast('此浏览器不允许保存，本次可继续复习。');warned=true;}}
+ catch(_){storageUnavailable=true;if(!warned){toast('此浏览器不允许保存，本次可继续复习。');warned=true;}}
 }
 const labels={prefix:'前缀',suffix:'后缀',root:'词根'};
-const explanations={all:['全部卡片','前缀 → 后缀 → 词根；先学能在日常对话里用到的。'],prefix:['前缀','加在单词前面，多半改变词义；先看 re-、un- 和 dis-。'],suffix:['后缀','加在词尾，可改变词性、含义或语法形式。'],root:['词根','独立词基可以单独成词；词源／构词条目帮助认出同源词或希腊、拉丁构词成分。'],saved:['我的收藏','把容易忘的卡留在这里，下一次可以集中复习。']};
-const view={tab:'all',scope:'both',page:1,query:''}, PAGE=12;
+const explanations={prefix:'前缀 · 加在词的前面',suffix:'后缀 · 加在词的末尾',root:'词根',saved:'我的收藏'};
+const view={tab:'prefix',scope:'both',index:0,query:''}, lastIndex={prefix:0,suffix:0,root:0,saved:0};
 let current=[],review=null, focusBack=null,toastTimer;
 const el=(tag,cls,content)=>{
  const x=document.createElement(tag);if(cls)x.className=cls;if(content!==undefined)x.textContent=content;return x;
@@ -85,54 +85,129 @@ function star(c){
  };
  refresh();
  b.onclick=()=>{
-  if(state.saved[c.id])delete state.saved[c.id];else state.saved[c.id]=true;
-  refresh();persist();summary();
-  if(view.tab==='saved')render();
+  const want=!state.saved[c.id];syncFromStorage();
+  if(want)state.saved[c.id]=true;else delete state.saved[c.id];
+  persist();if(view.tab==='saved')refreshList();else{refresh();summary();}
  };
  return b;
 }
 function card(c){
  const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
- const title=el('h3','',c.form);title.lang='en';
+ a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
  a.append(h,title,el('p','meaning',c.meaning),examples(c),sentenceBox(c));return a;
 }
 function summary(){
  const saved=Object.keys(state.saved).length,seen=Object.keys(state.seen).length;
- $('savedCount').textContent=$('railSaved').textContent=saved;
+ $('savedCount').textContent=saved;
  $('progressCount').textContent=seen;$('progressBar').value=seen;
- $('dueCount').textContent='待复习 '+E.numberDue(state.seen);
+ $('dueCount').textContent='到期 '+E.numberDue(state.seen)+' 张';
 }
-function render(){
+function syncFromStorage(){
+  if(storageUnavailable)return;
+  try{localStorage.getItem(key);state=load();}catch(_){}
+}
+function controls(){
+ const n=current.length;
+ $('deckName').textContent=explanations[view.tab];
+ $('deckCount').textContent=n?(view.index+1)+' / '+n:'0 / 0';
+ $('cardControls').hidden=n<2;
+ $('prevCard').disabled=view.index===0;$('nextCard').disabled=view.index>=n-1;
+ $('startReview').disabled=!n;
+ $('rootsOptions').hidden=view.tab!=='root';
+ for(const b of document.querySelectorAll('[data-tab]')){
+   const on=b.dataset.tab===view.tab;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on);
+ }
+}
+function draw(step=0,announce=true){
+ const c=current[view.index],slot=$('cardSlot'),empty=$('empty');
+ slot.hidden=!c;empty.hidden=!!c;
+ if(c){
+   const x=card(c);if(step)x.classList.add(step>0?'enter-left':'enter-right');
+   slot.replaceChildren(x);
+   if(announce)$('positionAnnouncement').textContent='第 '+(view.index+1)+' 张，共 '+current.length+' 张：'+c.form;
+ }else{
+   slot.replaceChildren();
+   empty.textContent=view.tab==='saved'&&!view.query?'还没收藏卡片。点卡片右上角的星星，就能在这里找到。':'没有找到卡片，试试换个关键词。';
+   if(announce)$('positionAnnouncement').textContent='没有匹配卡片';
+ }
+ controls();summary();
+}
+function refreshList(announce=true){
  current=E.pick(deck,state,view);
- const pages=Math.max(1,Math.ceil(current.length/PAGE));view.page=Math.max(1,Math.min(view.page,pages));
- $('libtitle').textContent=explanations[view.tab][0];$('libnote').textContent=explanations[view.tab][1];
- if(view.query)$('libnote').textContent='按词根、词缀、例词和例句一起搜索。';
- $('rootsFilter').hidden=view.tab!=='root';$('matchCount').textContent=current.length+' 张';
- for(const x of document.querySelectorAll('[data-tab]')){
-  x.classList.toggle('active',x.dataset.tab===view.tab);x.setAttribute('aria-pressed',x.dataset.tab===view.tab);
- }
- for(const x of document.querySelectorAll('[data-scope]')){
-  x.classList.toggle('active',x.dataset.scope===view.scope);x.setAttribute('aria-pressed',x.dataset.scope===view.scope);
- }
- const empty=$('empty');empty.hidden=!!current.length;
- empty.textContent=view.tab==='saved'&&!view.query?'还没有收藏。点击卡片上的星星，就能把它留在这里。':'没有找到卡片。试试换个关键词或分类。';
- const batch=document.createDocumentFragment();
- for(const c of current.slice((view.page-1)*PAGE,view.page*PAGE))batch.append(card(c));
- $('cards').replaceChildren(batch);
- $('pager').hidden=pages===1;$('pageLabel').textContent='第 '+view.page+' / '+pages+' 页';
- $('prevPage').disabled=view.page===1;$('nextPage').disabled=view.page===pages;
- $('sectionReview').disabled=!current.length;summary();
+ view.index=Math.max(0,Math.min(view.index,current.length-1));
+ draw(0,announce);
 }
-const scroll=()=>$('browse').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-function tab(which,jump=false){
- view.tab=which;view.scope='both';view.page=1;render();if(jump)scroll();
+function jump(delta){
+ const from=view.index,n=E.advanceIndex(from,delta,current.length);
+ if(n===from)return;
+ view.index=n;
+ if(!view.query)lastIndex[view.tab]=n;
+ const focused=document.activeElement;
+ draw(n-from);
+ if(focused=== $('prevCard')&&$('prevCard').disabled&&!$('nextCard').disabled)$('nextCard').focus();
+ if(focused=== $('nextCard')&&$('nextCard').disabled&&!$('prevCard').disabled)$('prevCard').focus();
 }
-for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
-for(const b of document.querySelectorAll('[data-scope]'))b.onclick=()=>{view.scope=b.dataset.scope;view.page=1;render();};
-$('topStars').onclick=()=>{view.query='';$('search').value='';tab('saved',true);};
-$('prefixJump').onclick=()=>{view.query='';$('search').value='';tab('prefix',true);};
-$('search').addEventListener('input',e=>{view.query=e.target.value.trim();view.page=1;render();});
-$('prevPage').onclick=()=>{view.page--;render();scroll();};$('nextPage').onclick=()=>{view.page++;render();scroll();};
+function changeTab(which){
+ if(which===view.tab)return;
+ if(!view.query)lastIndex[view.tab]=view.index;
+ view.tab=which;view.query='';view.index=lastIndex[which]||0;
+ $('search').value='';$('searchPanel').hidden=true;$('searchToggle').setAttribute('aria-expanded','false');
+ refreshList();
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>changeTab(b.dataset.tab);
+$('rootScope').onchange=e=>{view.scope=e.target.value;view.index=0;refreshList();};
+$('prevCard').onclick=()=>jump(-1);$('nextCard').onclick=()=>jump(1);
+function toggleSearch(open){
+  const box=$('searchPanel');box.hidden=!open;$('searchToggle').setAttribute('aria-expanded',open);
+  if(open)$('search').focus();
+  else{
+   const used=!!view.query;view.query='';$('search').value='';
+   if(used){view.index=lastIndex[view.tab];refreshList();}
+   $('searchToggle').focus();
+  }
+}
+$('searchToggle').onclick=()=>toggleSearch($('searchPanel').hidden);
+$('closeSearch').onclick=()=>toggleSearch(false);
+$('search').addEventListener('input',e=>{view.query=e.target.value.trim();view.index=0;refreshList();});
+window.addEventListener('keydown',e=>{
+ if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input, textarea, select, [contenteditable]')||$('review').open)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(e.key==='ArrowRight'?1:-1);}
+});
+const carousel=$('carousel'),slot=$('cardSlot');
+let swipe=null;
+function resetSwipe(){
+ swipe=null;carousel.classList.remove('dragging');slot.style.transform='';slot.style.transition='';
+}
+carousel.addEventListener('pointerdown',e=>{
+ if(swipe||e.isPrimary===false||e.button!==0||current.length<2||e.target.closest('button, a, input, select, textarea, [contenteditable]'))return;
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
+});
+carousel.addEventListener('pointermove',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+ const axis=swipe.axis||E.swipeAxis(dx,dy);
+ if(axis==='x'&&!swipe.axis){
+   try{carousel.setPointerCapture(e.pointerId);}catch(_){}
+   carousel.classList.add('dragging');slot.style.transition='none';
+ }
+ swipe.axis=axis;
+ if(axis!=='x')return;
+ if(e.cancelable)e.preventDefault();
+ const edge=(dx>0&&view.index===0)||(dx<0&&view.index===current.length-1);
+ const offset=Math.max(-110,Math.min(110,dx*(edge?.17:.58)));
+ slot.style.transform='translateX('+offset+'px)';
+});
+carousel.addEventListener('pointerup',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const delta=E.swipeStep(e.clientX-swipe.x,e.clientY-swipe.y,carousel.clientWidth,swipe.axis);
+ resetSwipe();
+ if(delta)jump(delta);
+});
+for(const k of ['pointercancel','lostpointercapture','pointerleave'])carousel.addEventListener(k,e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ if(k==='pointerleave'&&swipe.axis==='x')return;
+ resetSwipe();
+});
 const modal=$('review'),body=$('reviewBody');
 function startReview(list){
  const queue=E.queue(list,state.seen);if(!queue.length)return;
@@ -146,7 +221,7 @@ function action(title,cls,fn){
 }
 function advance(remember){
  const item=review.queue[review.i];
- state.seen[item.id]=E.grade(state.seen[item.id],remember);
+ syncFromStorage();state.seen[item.id]=E.grade(state.seen[item.id],remember);
  if(remember)review.known++;
  review.i++;review.answer=false;
  persist();summary();renderReview();body.querySelector('button')?.focus();
@@ -174,8 +249,15 @@ function renderReview(){
 }
 $('closeReview').onclick=()=>modal.close();
 modal.addEventListener('close',()=>{review=null;focusBack?.focus();});
-$('topReview').onclick=$('startReview').onclick=()=>startReview(deck);
-$('sectionReview').onclick=()=>startReview(current);
-window.addEventListener('focus',summary);
-render();
+$('startReview').onclick=()=>{syncFromStorage();startReview(current);};
+function sync(){
+ const before=JSON.stringify(state);syncFromStorage();
+ if(JSON.stringify(state)!==before){
+  if(view.tab==='saved'||!$('carousel').contains(document.activeElement))refreshList(false);
+  else summary();
+ }else summary();
+}
+window.addEventListener('focus',sync);
+window.addEventListener('storage',e=>{if(e.key===key||e.key===null)sync();});
+refreshList(false);
 })();

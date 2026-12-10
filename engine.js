@@ -27,6 +27,20 @@
     return {level:n,due:now+(remember?DAY*DELAYS[n-1]:10*60e3)};
   }
   const numberDue=(seen,now=Date.now())=>Object.values(seen).filter(x=>x.due<=now).length;
-  const api={pick,queue,grade,numberDue};
+  function swipeAxis(dx,dy){
+    const x=Math.abs(dx),y=Math.abs(dy);
+    if(Math.max(x,y)<9)return null;
+    if(x>=1.2*y)return 'x';
+    if(y>=1.2*x)return 'y';
+    return null;
+  }
+  function swipeStep(dx,dy,width,axis){
+    if(axis==='y'||(!axis&&swipeAxis(dx,dy)!=='x')||Math.abs(dx)<Math.max(38,Math.min(85,width*.16)))return 0;
+    return dx<0?1:-1;
+  }
+  function advanceIndex(current,delta,length){
+    return Math.min(Math.max(0,length-1),Math.max(0,current+Math.sign(delta)));
+  }
+  const api={pick,queue,grade,numberDue,swipeAxis,swipeStep,advanceIndex};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.ReviewEngine=api;
 })(typeof window==='object'?window:globalThis);
