@@ -64,13 +64,41 @@ function sentenceBox(c){
  }
  b.append(tag,matchedSentence(c),el('p','',c.translation));return b;
 }
+const studyLevels=['高中基础','四级进阶','六级拓展','原卡补充'];
+function breakdown(c,ex){
+ const info=ex.study,box=el('div','word-breakdown');
+ const split=el('div','split-line');
+ const root=ex.word.slice(ex.target[0],ex.target[1]).toLowerCase();
+ split.append(el('span','split-label',info.mode));
+ info.parts.forEach(([term,meaning],i)=>{
+  if(i)split.append(el('span','split-plus',' + '));
+  const part=el('span','split-piece');
+  const key=el('b','',term);key.lang='en';
+  if(term.toLowerCase().includes(root))key.className='split-root';
+  part.append(key,el('span','', '（'+meaning+'）'));split.append(part);
+ });
+ box.append(split);
+ if(info.why)box.append(el('p','split-tip','→ '+info.why));
+ return box;
+}
 function examples(c,onlyFirst=false,withMeaning=true,extra=false){
- const w=el('div','words');
+ const w=el('div','words');let lastTier=-1;
  for(const ex of (extra?c.examples.slice(3):c.examples.slice(0,onlyFirst?1:3))){
+  if(ex.study&&withMeaning&&ex.study.level!==lastTier){
+   lastTier=ex.study.level;
+   w.append(el('p','study-tier tier-'+lastTier,studyLevels[lastTier]));
+  }
   const line=el('p','word-row'),span=el('span');span.lang='en';span.append(displayWord(ex));
-  line.append(span);if(withMeaning)line.append(el('span','gloss',ex.gloss));w.append(line);
+  line.append(span);if(withMeaning)line.append(el('span','gloss',ex.gloss));
+  if(ex.study&&withMeaning){
+   const entry=el('div','word-entry');entry.append(line,breakdown(c,ex));w.append(entry);
+  }else w.append(line);
  }
  return w;
+}
+function spokenExample(c){
+ const box=el('div','spoken-example'),en=el('span','',c.speaking.en);en.lang='en';
+ box.append(el('span','spoken-tag','聊天里这样说'),en,el('span','spoken-zh',c.speaking.zh));return box;
 }
 function badges(c){
  const b=el('div','badges');b.append(el('span','label '+c.category,labels[c.category]));
@@ -95,9 +123,10 @@ function card(c){
  const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
  a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
  a.append(h,title,el('p','meaning',c.meaning),examples(c),sentenceBox(c));
+ if(c.speaking)a.append(spokenExample(c));
  if(c.examples.length>3){
   const more=el('details','more-words'),extra=c.examples.slice(3);
-  more.append(el('summary','','更多例词（'+extra.length+'）'),examples(c,false,true,true));
+  more.append(el('summary','',(c.speaking?'展开分级词汇':'更多例词')+'（+'+extra.length+'）'),examples(c,false,true,true));
   if(view.query&&E.pick([{...c,examples:extra}],state,view).length&&!E.pick([{...c,examples:c.examples.slice(0,3)}],state,view).length)more.open=true;
   a.append(more);
  }

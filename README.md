@@ -14,3 +14,7 @@
 ## 词根增补
 涵盖三张参考图的 60 组条目；选择「词根」时优先展示图中的卡片和例词。已有同源词并入原卡并保留卡片 ID；同形但来源或意义不同的词分开记（如表示「独自」与「太阳」的 sol）。
 词源辨析参考：[Oxford: attest](https://www.oxfordlearnersdictionaries.com/us/definition/english/attest)、[American Heritage: detest](https://ahdictionary.com/word/search.html?q=detest)、[Merriam-Webster: spark](https://www.merriam-webster.com/dictionary/spark)。
+
+## 图片词根 · 分级拆词版
+- 66 张相关词根卡补充约 10 个词或常用搭配。较窄词族不强凑；难拆的借词注明「词源联想」。现有收藏 ID 和双语例句保留。
+- 高中基础、四级进阶、六级拓展是本站学习顺序，不是官方考试词表。选词说明参考 [Oxford 核心词表方法](https://www.oxfordlearnersdictionaries.com/about/wordlists/oxford3000-5000)，站内标签不等于 CEFR 等级或经统计的口语频率。六级拓展每张最多 2 项。

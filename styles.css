@@ -15,3 +15,10 @@ dialog{width:min(520px,calc(100% - 22px));max-height:calc(100% - 20px);overflow:
 
 /* Leave normal scrolling and pinch zoom enabled; opt out of zoom on a double tap. */
 html,body,dialog,button,a,summary{touch-action:manipulation}
+
+.study-tier{justify-self:start;margin:2px 0 1px;padding:2px 8px;border-radius:999px;background:#ebf3ed;color:#315b48;font-size:12px;font-weight:650;line-height:1.4}
+.study-tier.tier-1{background:#eaf1fb;color:#325687}.study-tier.tier-2{background:#f7ede4;color:#89552b}.study-tier.tier-3{background:#edf0ee;color:#52655b}
+.word-entry{padding:3px 0 5px;border-bottom:1px solid #e9efec;min-width:0}.word-entry:last-child{border-bottom:0}
+.word-breakdown{margin-top:4px;color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.split-label{margin-right:6px;color:#496457;font-weight:650}.split-piece b{font-weight:650}.split-piece .split-root{color:#185a41}.split-plus{color:#657970;font-weight:650}.split-tip{margin:2px 0 0;color:#365448}
+.spoken-example{margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px;line-height:1.4}.spoken-tag{font-size:12px;font-weight:700;color:#315b48}.spoken-zh{color:var(--muted)}
