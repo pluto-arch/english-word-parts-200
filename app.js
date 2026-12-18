@@ -64,9 +64,9 @@ function sentenceBox(c){
  }
  b.append(tag,matchedSentence(c),el('p','',c.translation));return b;
 }
-function examples(c,onlyFirst=false,withMeaning=true){
+function examples(c,onlyFirst=false,withMeaning=true,extra=false){
  const w=el('div','words');
- for(const ex of (onlyFirst?c.examples.slice(0,1):c.examples)){
+ for(const ex of (extra?c.examples.slice(3):c.examples.slice(0,onlyFirst?1:3))){
   const line=el('p','word-row'),span=el('span');span.lang='en';span.append(displayWord(ex));
   line.append(span);if(withMeaning)line.append(el('span','gloss',ex.gloss));w.append(line);
  }
@@ -94,7 +94,14 @@ function star(c){
 function card(c){
  const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
  a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
- a.append(h,title,el('p','meaning',c.meaning),examples(c),sentenceBox(c));return a;
+ a.append(h,title,el('p','meaning',c.meaning),examples(c),sentenceBox(c));
+ if(c.examples.length>3){
+  const more=el('details','more-words'),extra=c.examples.slice(3);
+  more.append(el('summary','','更多例词（'+extra.length+'）'),examples(c,false,true,true));
+  if(view.query&&E.pick([{...c,examples:extra}],state,view).length&&!E.pick([{...c,examples:c.examples.slice(0,3)}],state,view).length)more.open=true;
+  a.append(more);
+ }
+ return a;
 }
 function summary(){
  const saved=Object.keys(state.saved).length,seen=Object.keys(state.seen).length;
@@ -179,7 +186,7 @@ function resetSwipe(){
  swipe=null;carousel.classList.remove('dragging');slot.style.transform='';slot.style.transition='';
 }
 carousel.addEventListener('pointerdown',e=>{
- if(swipe||e.isPrimary===false||e.button!==0||current.length<2||e.target.closest('button, a, input, select, textarea, [contenteditable]'))return;
+ if(swipe||e.isPrimary===false||e.button!==0||current.length<2||e.target.closest('button, a, summary, input, select, textarea, [contenteditable]'))return;
  swipe={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null};
 });
 carousel.addEventListener('pointermove',e=>{

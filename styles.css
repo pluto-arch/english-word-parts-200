@@ -8,3 +8,7 @@ dialog{width:min(520px,calc(100% - 22px));max-height:calc(100% - 20px);overflow:
 @media(max-width:440px){.shell{width:calc(100% - 22px)}.identity{font-size:19px}.identity small{font-size:11px}.topline{min-height:52px}.top-actions .btn,.quiet{font-size:14px;padding:5px 8px;min-height:40px}.study{padding-top:9px}.categories{gap:3px;padding:3px}.category{font-size:14px;gap:3px}.category b{font-size:10px}.deckline{min-height:36px}.card{padding:11px 12px 12px}.card h2{margin-top:5px}.meaning{margin-bottom:10px}.words{gap:5px;margin-bottom:9px}.swipe-hint{font-size:12px}}
 @media(max-width:345px){.identity small{display:none}.category{gap:3px}.category b{display:none}.category b#savedCount{display:inline}}
 @media(prefers-reduced-motion:reduce){.card{animation:none!important}}
+
+.more-words{margin-top:12px;border-top:1px solid rgba(116,130,121,.25)}
+.more-words summary{cursor:pointer;font-size:14px;padding:8px 0;color:var(--muted)}
+.more-words .words{margin:3px 0 0}

@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="拆词记：200 张英语词根词缀卡。选分类，左右滑动读一个词根或词缀、三个例词和一句双语例句。">
+<meta name="description" content="拆词记：236 张英语词根词缀卡。选分类，左右滑动读一个词根或词缀、例词和双语例句。">
 <meta name="theme-color" content="#173831">
-<title>拆词记｜200 张英语词根词缀卡</title>
-<link rel="stylesheet" href="styles.css?v=2">
+<title>拆词记｜236 张英语词根词缀卡</title>
+<link rel="stylesheet" href="styles.css?v=roots-20261218">
 </head>
 <body>
 <header class="top"><div class="shell topline">
-  <a class="identity" href="./" aria-label="拆词记首页"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>拆词记 <small>200 张英语卡</small></span></a>
+  <a class="identity" href="./" aria-label="拆词记首页"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>拆词记 <small>236 张英语卡</small></span></a>
   <div class="top-actions">
     <button id="searchToggle" class="quiet" type="button" aria-controls="searchPanel" aria-expanded="false">搜索</button>
     <button id="startReview" class="btn review-btn" type="button">翻卡复习</button>
@@ -20,7 +20,7 @@
   <nav id="categories" class="categories" aria-label="学习分类">
     <button type="button" data-tab="prefix" class="category active" aria-pressed="true"><span class="dot prefix"></span>前缀<b>45</b></button>
     <button type="button" data-tab="suffix" class="category" aria-pressed="false"><span class="dot suffix"></span>后缀<b>50</b></button>
-    <button type="button" data-tab="root" class="category" aria-pressed="false"><span class="dot root"></span>词根<b>105</b></button>
+    <button type="button" data-tab="root" class="category" aria-pressed="false"><span class="dot root"></span>词根<b>141</b></button>
     <button type="button" data-tab="saved" class="category" aria-pressed="false"><span aria-hidden="true" class="tag-star">☆</span>收藏<b id="savedCount">0</b></button>
   </nav>
   <div id="searchPanel" class="search-panel" hidden>
@@ -43,10 +43,11 @@
     <span class="swipe-hint">左右滑卡片</span>
     <button type="button" class="btn secondary" id="nextCard" aria-label="下一张">下一张</button>
   </div>
-  <div id="progressStrip" class="progress-strip"><span>已练习 <b id="progressCount">0</b> / 200</span><progress id="progressBar" value="0" max="200" aria-label="已练习卡片数量"></progress><span id="dueCount">到期 0 张</span></div>
+  <div id="progressStrip" class="progress-strip"><span>已练习 <b id="progressCount">0</b> / 236</span><progress id="progressBar" value="0" max="236" aria-label="已练习卡片数量"></progress><span id="dueCount">到期 0 张</span></div>
   <details class="foot"><summary>颜色和学习说明</summary>
     <p class="legend"><span class="label prefix">蓝色 · 前缀</span><span class="label suffix">橙色 · 后缀</span><span class="label root">绿色 · 词根</span></p>
     <p>一个颜色下方的细线表示本张卡要学的部分。「词源／构词成分」用于联想，不表示现代英语可以照字面硬拆。例词为实用精选，并非严格的词频排名。</p>
+    <p>卡面先显示 3 个例词。有补充的词根卡可点「更多例词」；在词根分类里也能直接搜到补充词。</p>
     <p>收藏和复习进度只保存在当前浏览器，不跨设备同步。</p>
     <p><a href="https://dictionary.cambridge.org/grammar/british-grammar/prefixes">Cambridge 前缀</a> · <a href="https://dictionary.cambridge.org/grammar/british-grammar/suffixes">Cambridge 后缀</a> · <a href="https://www.oxfordlearnersdictionaries.co.uk/about/oxford3000.html">Oxford 3000</a> · <a href="https://www.etymonline.com/">词源参考</a></p>
   </details>
@@ -57,6 +58,6 @@
   <div id="reviewBody"></div>
 </dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="deck-data.js"></script><script src="engine.js?v=2"></script><script src="app.js?v=2"></script>
+<script src="deck-data.js?v=roots-20261218"></script><script src="engine.js?v=2"></script><script src="app.js?v=roots-20261218"></script>
 </body>
 </html>
