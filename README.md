@@ -12,5 +12,5 @@
 在 Settings → Pages 选择 Deploy from a branch，源设为 `main`、`/(root)`。不需要依赖、构建流程或密钥。
 
 ## 词根增补
-涵盖三张参考图的 60 组条目。已有同源词并入原卡并保留卡片 ID；同形但来源或意义不同的词分开记（如表示「独自」与「太阳」的 sol）。
+涵盖三张参考图的 60 组条目；选择「词根」时优先展示图中的卡片和例词。已有同源词并入原卡并保留卡片 ID；同形但来源或意义不同的词分开记（如表示「独自」与「太阳」的 sol）。
 词源辨析参考：[Oxford: attest](https://www.oxfordlearnersdictionaries.com/us/definition/english/attest)、[American Heritage: detest](https://ahdictionary.com/word/search.html?q=detest)、[Merriam-Webster: spark](https://www.merriam-webster.com/dictionary/spark)。

@@ -38,7 +38,7 @@ function displayWord(example,word=example.word){
  return frag;
 }
 function matchedSentence(card){
- const p=el('p');p.lang='en';const f=card.examples[0];
+ const p=el('p');p.lang='en';const f=card.examples.find(x=>x.word===card.sentenceWord)||card.examples[0];
  const start=card.sentence.toLowerCase().indexOf(f.word.toLowerCase());
  if(start<0){p.textContent=card.sentence;return p;}
  // The deck builder guarantees a whole-word hit. Ignore earlier substrings such as "act" in 'actually'.
@@ -180,6 +180,36 @@ window.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target?.closest?.('input, textarea, select, [contenteditable]')||$('review').open)return;
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();jump(e.key==='ArrowRight'?1:-1);}
 });
+// Older iOS WebKit can still zoom on a double tap despite touch-action.
+let tapStart=null,lastTap=null;
+const point=t=>({id:t.identifier,x:t.clientX,y:t.clientY});
+const near=(a,b,n)=>Math.hypot(a.x-b.x,a.y-b.y)<=n;
+document.addEventListener('touchstart',e=>{
+ if(e.touches.length!==1||e.target.closest?.('input, textarea, select, [contenteditable]')){
+  tapStart=null;lastTap=null;return;
+ }
+ tapStart={...point(e.touches[0]),at:e.timeStamp};
+},{passive:true});
+document.addEventListener('touchmove',e=>{
+ if(tapStart&&(e.touches.length!==1||!near(tapStart,point(e.touches[0]),12))){
+  tapStart=null;lastTap=null;
+ }
+},{passive:true});
+document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null;},{passive:true});
+document.addEventListener('touchend',e=>{
+ const start=tapStart;tapStart=null;
+ const t=e.changedTouches[0];
+ if(!start||!t||e.touches.length||t.identifier!==start.id||e.timeStamp-start.at>270||!near(start,point(t),12)){
+  lastTap=null;return;
+ }
+ const end={...point(t),at:e.timeStamp};
+ if(lastTap&&end.at-lastTap.at<=330&&near(lastTap,end,26)){
+  if(e.cancelable)e.preventDefault();
+  lastTap=null;return;
+ }
+ lastTap=end;
+},{passive:false});
+
 const carousel=$('carousel'),slot=$('cardSlot');
 let swipe=null;
 function resetSwipe(){
