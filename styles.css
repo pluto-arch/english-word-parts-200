@@ -22,3 +22,7 @@ html,body,dialog,button,a,summary{touch-action:manipulation}
 .word-breakdown{margin-top:4px;color:var(--muted);font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .split-label{margin-right:6px;color:#496457;font-weight:650}.split-piece b{font-weight:650}.split-piece .split-root{color:#185a41}.split-plus{color:#657970;font-weight:650}.split-tip{margin:2px 0 0;color:#365448}
 .spoken-example{margin-top:9px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;font-size:14px;line-height:1.4}.spoken-tag{font-size:12px;font-weight:700;color:#315b48}.spoken-zh{color:var(--muted)}
+
+/* IPA is deliberately quieter than the word and keeps natural wrapping on phones. */
+.word-row .ipa{display:inline-flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline;min-width:0;font-size:13px;color:#425c52}
+.ipa-item{display:inline-flex;gap:3px;align-items:baseline}.ipa-tag{font-size:11px;color:#53655c}.ipa-value{font-family:system-ui,"Segoe UI","Arial",sans-serif;overflow-wrap:anywhere}

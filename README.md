@@ -18,3 +18,7 @@
 ## 图片词根 · 分级拆词版
 - 66 张相关词根卡补充约 10 个词或常用搭配。较窄词族不强凑；难拆的借词注明「词源联想」。现有收藏 ID 和双语例句保留。
 - 高中基础、四级进阶、六级拓展是本站学习顺序，不是官方考试词表。选词说明参考 [Oxford 核心词表方法](https://www.oxfordlearnersdictionaries.com/about/wordlists/oxford3000-5000)，站内标签不等于 CEFR 等级或经统计的口语频率。六级拓展每张最多 2 项。
+
+## 美式音标
+- 236 张卡的 1,149 条例词记录（1,118 个不同的词或短语）均附美式 IPA。部分词按词性分别显示，如 project、record。音标采用宽式标音，不展开连读、弱读变化或所有地域变体。搭配按单词读音拼接。例句朗读仍用浏览器的 en-US 语音。
+- 基础词音来自 [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690)，已从 ARPABET 转为宽式 IPA，并补充缺词和常见异读；详见 [CMUdict 许可](CMUDICT-LICENSE.txt)。词性异读参考 [Cambridge: project](https://dictionary.cambridge.org/pronunciation/english/project) 和 [record](https://dictionary.cambridge.org/pronunciation/english/record)。

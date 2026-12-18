@@ -81,6 +81,18 @@ function breakdown(c,ex){
  if(info.why)box.append(el('p','split-tip','→ '+info.why));
  return box;
 }
+function addPronunciation(line,ex){
+ if(!ex.ipa)return;
+ const sound=el('span','ipa');
+ sound.setAttribute('aria-label','美式音标');
+ const entries=Array.isArray(ex.ipa)?ex.ipa:[['',ex.ipa]];
+ for(const [tag,value] of entries){
+  const item=el('span','ipa-item'), chars=el('span','ipa-value','/'+value+'/');chars.lang='en-US';
+  if(tag)item.append(el('span','ipa-tag',tag));
+  item.append(chars);sound.append(item);
+ }
+ line.append(sound);
+}
 function examples(c,onlyFirst=false,withMeaning=true,extra=false){
  const w=el('div','words');let lastTier=-1;
  for(const ex of (extra?c.examples.slice(3):c.examples.slice(0,onlyFirst?1:3))){
@@ -89,7 +101,7 @@ function examples(c,onlyFirst=false,withMeaning=true,extra=false){
    w.append(el('p','study-tier tier-'+lastTier,studyLevels[lastTier]));
   }
   const line=el('p','word-row'),span=el('span');span.lang='en';span.append(displayWord(ex));
-  line.append(span);if(withMeaning)line.append(el('span','gloss',ex.gloss));
+  line.append(span);if(withMeaning)addPronunciation(line,ex);if(withMeaning)line.append(el('span','gloss',ex.gloss));
   if(ex.study&&withMeaning){
    const entry=el('div','word-entry');entry.append(line,breakdown(c,ex));w.append(entry);
   }else w.append(line);
