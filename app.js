@@ -64,6 +64,7 @@ function sentenceBox(c){
  }
  b.append(tag,matchedSentence(c),el('p','',c.translation));return b;
 }
+const english=(tag,cls,content)=>{const n=el(tag,cls,content);n.lang='en';return n;};
 const studyLevels=['高中基础','四级进阶','六级拓展','原卡补充'];
 function breakdown(c,ex){
  const info=ex.study,box=el('div','word-breakdown');
@@ -75,10 +76,10 @@ function breakdown(c,ex){
   const part=el('span','split-piece');
   const key=el('b','',term);key.lang='en';
   if(term.toLowerCase().includes(root))key.className='split-root';
-  part.append(key,el('span','', '（'+meaning+'）'));split.append(part);
+  part.append(key,english('span','split-gloss',' ('+meaning+')'));split.append(part);
  });
  box.append(split);
- if(info.why)box.append(el('p','split-tip','→ '+info.why));
+ if(info.why)box.append(english('p','split-tip','→ '+info.why));
  return box;
 }
 function addPronunciation(line,ex){
@@ -101,7 +102,7 @@ function examples(c,onlyFirst=false,withMeaning=true,extra=false){
    w.append(el('p','study-tier tier-'+lastTier,studyLevels[lastTier]));
   }
   const line=el('p','word-row'),span=el('span');span.lang='en';span.append(displayWord(ex));
-  line.append(span);if(withMeaning)addPronunciation(line,ex);if(withMeaning)line.append(el('span','gloss',ex.gloss));
+  line.append(span);if(withMeaning)addPronunciation(line,ex);if(withMeaning)line.append(english('span','gloss',ex.gloss));
   if(ex.study&&withMeaning){
    const entry=el('div','word-entry');entry.append(line,breakdown(c,ex));w.append(entry);
   }else w.append(line);
@@ -134,7 +135,7 @@ function star(c){
 function card(c){
  const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
  a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
- a.append(h,title,el('p','meaning',c.meaning),examples(c),sentenceBox(c));
+ a.append(h,title,english('p','meaning',c.meaning),examples(c),sentenceBox(c));
  if(c.speaking)a.append(spokenExample(c));
  if(c.examples.length>3){
   const more=el('details','more-words'),extra=c.examples.slice(3);
@@ -317,7 +318,7 @@ function renderReview(){
  const t=el('h2','review-form',c.form);t.lang='en';o.append(t);
  const buttons=el('div','review-action');
  if(review.answer){
-  o.append(el('p','meaning',c.meaning),examples(c),sentenceBox(c));
+  o.append(english('p','meaning',c.meaning),examples(c),sentenceBox(c));
   buttons.append(action('再看','secondary',()=>advance(false)),action('记住了','primary',()=>advance(true)));
  }else{
   o.append(el('p','prompt','先想想彩色部分和整词的意思。'),examples(c,true,false));

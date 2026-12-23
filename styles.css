@@ -26,3 +26,8 @@ html,body,dialog,button,a,summary{touch-action:manipulation}
 /* IPA is deliberately quieter than the word and keeps natural wrapping on phones. */
 .word-row .ipa{display:inline-flex;flex-wrap:wrap;gap:3px 7px;align-items:baseline;min-width:0;font-size:13px;color:#425c52}
 .ipa-item{display:inline-flex;gap:3px;align-items:baseline}.ipa-tag{font-size:11px;color:#53655c}.ipa-value{font-family:system-ui,"Segoe UI","Arial",sans-serif;overflow-wrap:anywhere}
+
+/* English-first meanings: keep word + IPA together and definitions on a readable line. */
+.word-row span.gloss[lang=en]{flex:0 0 100%;min-width:0;max-width:100%;font-size:15px;font-weight:450;line-height:1.38;color:#344f43;overflow-wrap:anywhere}
+.meaning[lang=en]{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
+.split-line{overflow-wrap:anywhere}.split-gloss{font-weight:400}

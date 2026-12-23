@@ -10,7 +10,7 @@
       if(['prefix','suffix','root'].includes(tab)&&tab!==c.category)return false;
       if(tab==='root'&&scope!=='both'&&scope!==c.group)return false;
       if(!terms.length)return true;
-      const hay=compact([c.form,c.meaning,...c.examples.flatMap(x=>[x.word,x.gloss]),c.sentence,c.translation].join(' '));
+      const hay=compact([c.form,c.meaning,c.searchZh,...c.examples.flatMap(x=>[x.word,x.gloss,x.searchZh]),c.sentence,c.translation].join(' '));
       return terms.every(w=>hay.includes(w));
     });
   }

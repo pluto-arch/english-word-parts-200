@@ -22,3 +22,8 @@
 ## 美式音标
 - 236 张卡的 1,149 条例词记录（1,118 个不同的词或短语）均附美式 IPA。部分词按词性分别显示，如 project、record。音标采用宽式标音，不展开连读、弱读变化或所有地域变体。搭配按单词读音拼接。例句朗读仍用浏览器的 en-US 语音。
 - 基础词音来自 [CMU Pronouncing Dictionary](https://github.com/cmusphinx/cmudict/tree/74790861f652b15e4ac49015a90074ad62a27690)，已从 ARPABET 转为宽式 IPA，并补充缺词和常见异读；详见 [CMUdict 许可](CMUDICT-LICENSE.txt)。词性异读参考 [Cambridge: project](https://dictionary.cambridge.org/pronunciation/english/project) 和 [record](https://dictionary.cambridge.org/pronunciation/english/record)。
+
+## 英文释义版
+- 全部 236 张卡的词根／词缀释义、1,149 条例词与搭配释义、拆词成分和构词联想改用简单英文；按原有义项撰写短解释，不要求认识较难的近义词。
+- 保留双语例句、口语搭配、分级标签、IPA 和卡片 ID。原中文释义只作为搜索关键词，不在卡面或复习答案显示。
+- 音标校对：修正 claim a refund 的名词重音，以及 simulate、illuminate 的动词词尾读音。
