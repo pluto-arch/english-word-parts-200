@@ -31,3 +31,9 @@ html,body,dialog,button,a,summary{touch-action:manipulation}
 .word-row span.gloss[lang=en]{flex:0 0 100%;min-width:0;max-width:100%;font-size:15px;font-weight:450;line-height:1.38;color:#344f43;overflow-wrap:anywhere}
 .meaning[lang=en]{font-size:17px;line-height:1.35;overflow-wrap:anywhere}
 .split-line{overflow-wrap:anywhere}.split-gloss{font-weight:400}
+
+/* One short, speakable context sentence per vocabulary entry. */
+.word-context{margin-top:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 7px;align-items:center;background:#f0f4ed;border-left:2px solid #a3bbaa;border-radius:0 7px 7px 0;padding:5px 7px}
+.word-context .context-sentence{margin:0;font-size:15px;line-height:1.42;color:#253f35;overflow-wrap:anywhere}
+.word-context .context-translation{grid-column:1/-1;margin:1px 0 0;color:var(--muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.word-context .word-speak{min-height:32px;white-space:nowrap;font-size:12px;padding:3px 8px;touch-action:manipulation}

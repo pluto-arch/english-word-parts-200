@@ -94,6 +94,20 @@ function addPronunciation(line,ex){
  }
  line.append(sound);
 }
+function wordContext(card,ex){
+ const box=el('div','word-context'),p=el('p','context-sentence');p.lang='en';
+ const re=new RegExp('(^|[^A-Za-z0-9])('+ex.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![A-Za-z0-9])','i');
+ const m=re.exec(ex.context);
+ if(m){const at=m.index+m[1].length;p.append(ex.context.slice(0,at),displayWord(ex,m[2]),ex.context.slice(at+m[2].length));}
+ else p.textContent=ex.context;
+ box.append(p);
+ if('speechSynthesis' in window){
+  const play=el('button','speak word-speak','朗读');play.type='button';play.setAttribute('aria-label','朗读 '+ex.word+' 的例句');play.onclick=()=>sound(ex.context);box.append(play);
+ }
+ const zh=ex.context===card.sentence?card.translation:ex.context===card.speaking?.en?card.speaking.zh:null;
+ if(zh)box.append(el('p','context-translation',zh));
+ return box;
+}
 function examples(c,onlyFirst=false,withMeaning=true,extra=false){
  const w=el('div','words');let lastTier=-1;
  for(const ex of (extra?c.examples.slice(3):c.examples.slice(0,onlyFirst?1:3))){
@@ -103,8 +117,11 @@ function examples(c,onlyFirst=false,withMeaning=true,extra=false){
   }
   const line=el('p','word-row'),span=el('span');span.lang='en';span.append(displayWord(ex));
   line.append(span);if(withMeaning)addPronunciation(line,ex);if(withMeaning)line.append(english('span','gloss',ex.gloss));
-  if(ex.study&&withMeaning){
-   const entry=el('div','word-entry');entry.append(line,breakdown(c,ex));w.append(entry);
+  if(withMeaning){
+   const entry=el('div','word-entry');entry.append(line);
+   if(ex.study)entry.append(breakdown(c,ex));
+   if(ex.context)entry.append(wordContext(c,ex));
+   w.append(entry);
   }else w.append(line);
  }
  return w;
@@ -132,19 +149,23 @@ function star(c){
  };
  return b;
 }
-function card(c){
- const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
- a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
- a.append(h,title,english('p','meaning',c.meaning),examples(c),sentenceBox(c));
- if(c.speaking)a.append(spokenExample(c));
+function appendPractice(parent,c){
+ const first=c.examples.slice(0,3);
+ if(!first.some(x=>x.context===c.sentence))parent.append(sentenceBox(c));
+ if(c.speaking&&!first.some(x=>x.context===c.speaking.en))parent.append(spokenExample(c));
  if(c.examples.length>3){
   const more=el('details','more-words'),extra=c.examples.slice(3);
   more.append(el('summary','',(c.speaking?'展开分级词汇':'更多例词')+'（+'+extra.length+'）'),examples(c,false,true,true));
-  const first=c.examples.slice(0,3);
   const exactExtra=extra.some(x=>E.exactWord(x,view.query))&&!first.some(x=>E.exactWord(x,view.query));
   if(view.query&&(exactExtra||(E.pick([{...c,examples:extra}],state,view).length&&!E.pick([{...c,examples:first}],state,view).length)))more.open=true;
-  a.append(more);
+  parent.append(more);
  }
+}
+function card(c){
+ const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
+ a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
+ a.append(h,title,english('p','meaning',c.meaning),examples(c));
+ appendPractice(a,c);
  return a;
 }
 function summary(){
@@ -320,7 +341,8 @@ function renderReview(){
  const t=el('h2','review-form',c.form);t.lang='en';o.append(t);
  const buttons=el('div','review-action');
  if(review.answer){
-  o.append(english('p','meaning',c.meaning),examples(c),sentenceBox(c));
+  o.append(english('p','meaning',c.meaning),examples(c));
+  appendPractice(o,c);
   buttons.append(action('再看','secondary',()=>advance(false)),action('记住了','primary',()=>advance(true)));
  }else{
   o.append(el('p','prompt','先想想彩色部分和整词的意思。'),examples(c,true,false));
