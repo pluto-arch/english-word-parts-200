@@ -58,7 +58,7 @@ function sound(txt){
 }
 function sentenceBox(c){
  const b=el('div','sentence'),tag=el('div','sentence-tag');
- tag.append(el('span','','例句'));
+ tag.append(el('span','','IT 例句'));
  if('speechSynthesis' in window){
   const play=el('button','speak','朗读');play.type='button';play.setAttribute('aria-label','朗读 '+c.form+' 的例句');play.onclick=()=>sound(c.sentence);tag.append(play);
  }
@@ -111,7 +111,7 @@ function examples(c,onlyFirst=false,withMeaning=true,extra=false){
 }
 function spokenExample(c){
  const box=el('div','spoken-example'),en=el('span','',c.speaking.en);en.lang='en';
- box.append(el('span','spoken-tag','聊天里这样说'),en,el('span','spoken-zh',c.speaking.zh));return box;
+ box.append(el('span','spoken-tag','工作中这样说'),en,el('span','spoken-zh',c.speaking.zh));return box;
 }
 function badges(c){
  const b=el('div','badges');b.append(el('span','label '+c.category,labels[c.category]));
@@ -140,7 +140,9 @@ function card(c){
  if(c.examples.length>3){
   const more=el('details','more-words'),extra=c.examples.slice(3);
   more.append(el('summary','',(c.speaking?'展开分级词汇':'更多例词')+'（+'+extra.length+'）'),examples(c,false,true,true));
-  if(view.query&&E.pick([{...c,examples:extra}],state,view).length&&!E.pick([{...c,examples:c.examples.slice(0,3)}],state,view).length)more.open=true;
+  const first=c.examples.slice(0,3);
+  const exactExtra=extra.some(x=>E.exactWord(x,view.query))&&!first.some(x=>E.exactWord(x,view.query));
+  if(view.query&&(exactExtra||(E.pick([{...c,examples:extra}],state,view).length&&!E.pick([{...c,examples:first}],state,view).length)))more.open=true;
   a.append(more);
  }
  return a;
@@ -182,7 +184,7 @@ function draw(step=0,announce=true){
  controls();summary();
 }
 function refreshList(announce=true){
- current=E.pick(deck,state,view);
+ current=E.rankMatches(E.pick(deck,state,view),view.query);
  view.index=Math.max(0,Math.min(view.index,current.length-1));
  draw(0,announce);
 }

@@ -3,6 +3,17 @@
   const DAY=864e5, DELAYS=[1,3,7,14,30];
   const norm=s=>String(s||'').toLowerCase().normalize('NFKC').replace(/[‐‑–—]/g,'-').trim();
   const compact=s=>norm(s).replace(/-/g,'');
+  // Keep definition lookup, but show an exact word or word-part first.
+  const exactKey=s=>compact(s).replace(/\s+/g,' ');
+  function exactWord(example,query){return !!exactKey(query)&&exactKey(example.word)===exactKey(query);}
+  function rank(card,query){
+    const key=exactKey(query);
+    if([card.form,...card.form.split('/')].some(x=>exactKey(x)===key))return 0;
+    return card.examples.some(x=>exactWord(x,query))?1:2;
+  }
+  function rankMatches(list,query){
+    return exactKey(query)?list.slice().sort((a,b)=>rank(a,query)-rank(b,query)):list;
+  }
   function pick(deck,state,{tab='all',scope='both',query=''}={}){
     const terms=norm(query).split(/\s+/).filter(Boolean).map(compact).filter(Boolean);
     return deck.filter(c=>{
@@ -41,6 +52,6 @@
   function advanceIndex(current,delta,length){
     return Math.min(Math.max(0,length-1),Math.max(0,current+Math.sign(delta)));
   }
-  const api={pick,queue,grade,numberDue,swipeAxis,swipeStep,advanceIndex};
+  const api={pick,rankMatches,exactWord,queue,grade,numberDue,swipeAxis,swipeStep,advanceIndex};
   if(typeof module!=='undefined'&&module.exports)module.exports=api;else g.ReviewEngine=api;
 })(typeof window==='object'?window:globalThis);
