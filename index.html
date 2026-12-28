@@ -6,7 +6,7 @@
 <meta name="description" content="拆词记：236 张英语词根词缀卡。选分类，左右滑动读一个词根或词缀、例词和双语例句。">
 <meta name="theme-color" content="#173831">
 <title>拆词记｜236 张英语词根词缀卡</title>
-<link rel="stylesheet" href="styles.css?v=word-sentences-20261227">
+<link rel="stylesheet" href="styles.css?v=word-family-20261228">
 </head>
 <body>
 <header class="top"><div class="shell topline">
@@ -18,9 +18,9 @@
 </div></header>
 <main class="shell study">
   <nav id="categories" class="categories" aria-label="学习分类">
-    <button type="button" data-tab="prefix" class="category active" aria-pressed="true"><span class="dot prefix"></span>前缀<b>45</b></button>
+    <button type="button" data-tab="prefix" class="category" aria-pressed="false"><span class="dot prefix"></span>前缀<b>45</b></button>
     <button type="button" data-tab="suffix" class="category" aria-pressed="false"><span class="dot suffix"></span>后缀<b>50</b></button>
-    <button type="button" data-tab="root" class="category" aria-pressed="false"><span class="dot root"></span>词根<b>141</b></button>
+    <button type="button" data-tab="root" class="category active" aria-pressed="true"><span class="dot root"></span>词根<b>141</b></button>
     <button type="button" data-tab="saved" class="category" aria-pressed="false"><span aria-hidden="true" class="tag-star">☆</span>收藏<b id="savedCount">0</b></button>
   </nav>
   <div id="searchPanel" class="search-panel" hidden>
@@ -29,9 +29,9 @@
     <button type="button" id="closeSearch" class="btn secondary">收起</button>
   </div>
   <div class="deckline">
-    <span id="deckName">前缀 · 加在词的前面</span>
+    <span id="deckName">词根 · 动词优先的词族</span>
     <label id="rootsOptions" hidden><span class="sr-only">词根范围</span><select id="rootScope" aria-label="词根范围"><option value="both">全部词根</option><option value="m">独立词基</option><option value="h">词源／构词</option></select></label>
-    <span id="deckCount" aria-hidden="true">1 / 45</span>
+    <span id="deckCount" aria-hidden="true">1 / 141</span>
   </div>
   <section id="carousel" class="carousel" aria-label="卡片：左右滑动，或按方向键换卡">
     <div id="cardSlot"></div>
@@ -47,7 +47,8 @@
   <details class="foot"><summary>颜色和学习说明</summary>
     <p class="legend"><span class="label prefix">蓝色 · 前缀</span><span class="label suffix">橙色 · 后缀</span><span class="label root">绿色 · 词根</span></p>
     <p>一个颜色下方的细线表示本张卡要学的部分。「词源／构词成分」用于联想，不表示现代英语可以照字面硬拆。例词为实用精选，并非严格的词频排名。</p>
-    <p>卡面先显示 3 个例词。图片词根卡先显示 3 个优先例词、拆词和口语用法，点「展开分级词汇」查看其余内容。高中、四级、六级是本项目推荐的学习梯度，不是官方考纲词表，也不是口语词频排名。</p>
+    <p>词根默认使用词族导图，先选择一个词族，点击动作、名词、状态、方式等节点即可查看简明英文释义、音标和例句。可展开全部例句或切换原词根卡；没有常用动词的词根从相关名词或形容词开始。</p>
+    <p>原词根卡先显示 3 个例词。图片词根卡先显示 3 个优先例词、拆词和口语用法，点「展开分级词汇」查看其余内容。高中、四级、六级是本项目推荐的学习梯度，不是官方考纲词表，也不是口语词频排名。</p>
     <p>每条例词都有独立简短的 IT 场景英文例句，支持逐句朗读。主要释义、拆词提示和构词联想仍使用简明英文；原双语例句和口语用法保留。搜索支持原中文关键词。</p>
     <p>例词旁为美式 IPA。短语音标按单词读音拼接；口语里会有弱读和连读。</p>
     <p>收藏和复习进度只保存在当前浏览器，不跨设备同步。</p>
@@ -60,6 +61,6 @@
   <div id="reviewBody"></div>
 </dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="deck-data.js?v=word-sentences-20261227"></script><script src="engine.js?v=word-sentences-20261227"></script><script src="app.js?v=word-sentences-20261227"></script>
+<script src="deck-data.js?v=word-family-20261228"></script><script src="family-data.js?v=word-family-20261228"></script><script src="engine.js?v=word-family-20261228"></script><script src="app.js?v=word-family-20261228"></script>
 </body>
 </html>

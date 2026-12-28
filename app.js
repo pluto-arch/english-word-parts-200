@@ -17,8 +17,8 @@ function persist(){
  catch(_){storageUnavailable=true;if(!warned){toast('此浏览器不允许保存，本次可继续复习。');warned=true;}}
 }
 const labels={prefix:'前缀',suffix:'后缀',root:'词根'};
-const explanations={prefix:'前缀 · 加在词的前面',suffix:'后缀 · 加在词的末尾',root:'词根',saved:'我的收藏'};
-const view={tab:'prefix',scope:'both',index:0,query:''}, lastIndex={prefix:0,suffix:0,root:0,saved:0};
+const explanations={prefix:'前缀 · 加在词的前面',suffix:'后缀 · 加在词的末尾',root:'词根 · 动词优先的词族',saved:'我的收藏'};
+const view={tab:'root',scope:'both',index:0,query:''}, lastIndex={prefix:0,suffix:0,root:0,saved:0};
 let current=[],review=null, focusBack=null,toastTimer;
 const el=(tag,cls,content)=>{
  const x=document.createElement(tag);if(cls)x.className=cls;if(content!==undefined)x.textContent=content;return x;
@@ -161,11 +161,106 @@ function appendPractice(parent,c){
   parent.append(more);
  }
 }
+// Word-family maps are independent from the original learning records and review IDs.
+const families=window.WORD_FAMILIES||{};
+const roles={v:['Verb · 动作','verb'],n:['Noun · 名词','noun'],p:['Noun · 人／工具','noun'],a:['Adjective · 状态／特征','adj'],d:['Adverb · 方式／程度','adv'],r:['Related · 相关表达','related']};
+const familyChoice=Object.create(null);
+const params=new URLSearchParams(window.location.search);
+let rootMap=true;
+const mapSearchDeck=deck.map(c=>families[c.id]?{...c,examples:[...c.examples,...families[c.id].flat()]}:c);
+const originals=new Map(deck.map(c=>[c.id,c]));
+function getSelection(c,groups,query){
+ const exact=groups.findIndex(g=>g.some(n=>E.exactWord(n,query)));
+ if(exact>=0)return {group:exact,node:groups[exact].findIndex(n=>E.exactWord(n,query))};
+ const remembered=familyChoice[c.id];
+ return remembered&&groups[remembered.group]?.[remembered.node]?remembered:{group:0,node:0};
+}
+function mapWord(n){
+ const word=english('span','family-word','');
+ if(n.spans?.length&&n.target)word.append(displayWord(n));else word.textContent=n.word;
+ return word;
+}
+function mapDetail(c,n){
+ const box=el('div','family-detail'),head=el('div','family-detail-head');
+ head.append(el('span','family-kind '+roles[n.role][1],n.label||roles[n.role][0]));
+ const line=el('p','word-row');line.append(mapWord(n));addPronunciation(line,n);
+ box.append(head,line,english('p','family-definition',n.gloss));
+ box.append(wordContext(c,n));
+ return box;
+}
+function mapPanel(c,host){
+ const groups=families[c.id];if(!groups?.length)return false;
+ const wrap=el('section','family-panel');wrap.setAttribute('aria-label','词族思维导图');
+ const querySelection=view.query||(!familyChoice[c.id]&&params.get('root')===c.id?params.get('word')||'':'');
+ let selection=getSelection(c,groups,querySelection);
+ // Clicking a branch must not be undone by the search or deep link.
+ const header=el('div','family-panel-header');header.append(el('span','family-eyebrow','WORD FAMILY · 词族导图'),el('span','family-count',groups.length+' 组'));
+ const groupNav=el('div','family-nav');
+ groupNav.setAttribute('role','group');groupNav.setAttribute('aria-label','选择词族');
+ const diagram=el('div','family-diagram'),detail=el('div','family-selection');
+ detail.setAttribute('aria-live','polite');const all=el('details','family-all');
+ const summary=el('summary','','展开本词族全部例句');
+ const allBody=el('div','family-all-body');all.append(summary,allBody);
+ const original=el('details','family-original');
+ if(view.query&&c.examples.some(x=>E.exactWord(x,view.query))&&!groups.some(g=>g.some(n=>E.exactWord(n,view.query))))original.open=true;
+ original.append(el('summary','','原卡完整例词／拆词（'+c.examples.length+'）'),examples(c),...(c.examples.length>3?[examples(c,false,true,true)]:[]));
+ const navButtons=groups.map((g,i)=>{
+  const b=el('button','family-chip',g[0].word);b.lang='en';b.type='button';
+  b.onclick=()=>{selection={group:i,node:0};familyChoice[c.id]=selection;renderGroup();};groupNav.append(b);return b;
+ });
+ function nodeButton(n,i){
+  const b=el('button','family-node '+roles[n.role][1]);b.type='button';b.dataset.node=String(i);
+  b.setAttribute('aria-pressed',String(i===selection.node));
+  b.append(el('span','family-node-role',n.label||roles[n.role][0]),mapWord(n));
+  b.onclick=()=>{selection={group:selection.group,node:i};familyChoice[c.id]=selection;renderSelection();};return b;
+ }
+ function renderSelection(){
+  const g=groups[selection.group];
+  for(const b of diagram.querySelectorAll('[data-node]'))b.setAttribute('aria-pressed',String(Number(b.dataset.node)===selection.node));
+  detail.replaceChildren(mapDetail(c,g[selection.node]));
+ }
+ function renderGroup(){
+  const g=groups[selection.group];navButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selection.group)));
+  diagram.replaceChildren();
+  const lead=el('div','family-lead');lead.append(nodeButton(g[0],0));diagram.append(lead);
+  if(g.length>1){
+   const branches=el('ul','family-branches');
+   const childBranches=new Map();
+   g.slice(1).forEach((n,i)=>{
+    const index=i+1;
+    const adjParent=n.role==='d'?g.slice(0,index).map((x,j)=>x.role==='a'?j:-1).filter(j=>j>=0).at(-1):undefined;
+    if(adjParent>0&&childBranches.has(adjParent)){
+     const nest=el('div','family-subbranch');nest.append(nodeButton(n,index));childBranches.get(adjParent).append(nest);
+    }else{
+     const li=el('li','family-branch');li.append(nodeButton(n,index));branches.append(li);childBranches.set(index,li);
+    }
+   });diagram.append(branches);
+  }
+  allBody.replaceChildren(...g.map(n=>mapDetail(c,n)));all.open=false;
+  summary.textContent='展开本词族全部例句（'+g.length+'）';
+  renderSelection();
+ }
+ wrap.append(header,groupNav,diagram,detail,all,original,
+  el('p','family-note','先学主要词（有常用动词时优先动词），再记名词、形容词、副词及相关表达。连线表示构词或意义联系，不表示每个词都由上一词直接派生或必然产生。'));
+ host.append(wrap);renderGroup();return true;
+}
+function familyToggle(c,host){
+ const row=el('div','family-mode');const map=el('button','family-mode-btn','词族导图'),list=el('button','family-mode-btn','原词根卡');
+ const content=el('div','family-content');
+ function drawMode(){
+  map.setAttribute('aria-pressed',String(rootMap));list.setAttribute('aria-pressed',String(!rootMap));
+  content.replaceChildren();
+  if(rootMap)mapPanel(c,content);else{content.append(examples(c));appendPractice(content,c);}
+ }
+ map.type=list.type='button';map.onclick=()=>{rootMap=true;drawMode();};list.onclick=()=>{rootMap=false;drawMode();};
+ row.append(map,list);host.append(row,content);drawMode();
+}
+
 function card(c){
  const a=el('article','card'),h=el('div','card-labels');h.append(badges(c),star(c));
  a.dataset.kind=c.category; const title=el('h2','',c.form);title.lang='en';
- a.append(h,title,english('p','meaning',c.meaning),examples(c));
- appendPractice(a,c);
+ a.append(h,title,english('p','meaning',c.meaning));
+ if(c.category==='root'&&families[c.id])familyToggle(c,a);else{a.append(examples(c));appendPractice(a,c);}
  return a;
 }
 function summary(){
@@ -205,7 +300,7 @@ function draw(step=0,announce=true){
  controls();summary();
 }
 function refreshList(announce=true){
- current=E.rankMatches(E.pick(deck,state,view),view.query);
+ current=E.rankMatches(E.pick(view.query?mapSearchDeck:deck,state,view),view.query).map(c=>originals.get(c.id));
  view.index=Math.max(0,Math.min(view.index,current.length-1));
  draw(0,announce);
 }
@@ -341,8 +436,8 @@ function renderReview(){
  const t=el('h2','review-form',c.form);t.lang='en';o.append(t);
  const buttons=el('div','review-action');
  if(review.answer){
-  o.append(english('p','meaning',c.meaning),examples(c));
-  appendPractice(o,c);
+  o.append(english('p','meaning',c.meaning));
+  if(c.category==='root'&&families[c.id])familyToggle(c,o);else{o.append(examples(c));appendPractice(o,c);}
   buttons.append(action('再看','secondary',()=>advance(false)),action('记住了','primary',()=>advance(true)));
  }else{
   o.append(el('p','prompt','先想想彩色部分和整词的意思。'),examples(c,true,false));
@@ -362,5 +457,7 @@ function sync(){
 }
 window.addEventListener('focus',sync);
 window.addEventListener('storage',e=>{if(e.key===key||e.key===null)sync();});
+const initialRoot=params.get('root');
+if(initialRoot){const roots=E.pick(deck,state,view);const i=roots.findIndex(c=>c.id===initialRoot);if(i>=0){view.index=i;lastIndex.root=i;}}
 refreshList(false);
 })();
