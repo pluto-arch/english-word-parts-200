@@ -88,3 +88,18 @@ html,body,dialog,button,a,summary{touch-action:manipulation}
 .family-branch{flex-direction:column;align-self:start}
 .family-subbranch{position:relative;margin:13px 0 0 12px;padding-left:12px}
 .family-subbranch:before{content:"";position:absolute;top:-13px;bottom:50%;left:0;width:12px;border-left:2px solid #9eafa0;border-bottom:2px solid #9eafa0;border-radius:0 0 0 5px}
+
+/* Read a complete word family in one context, without opening another card. */
+.family-story-slot{margin-top:10px;min-width:0}
+.family-story{border:1px solid #c5d9cc;border-radius:11px;background:#f3f8f1;padding:10px 11px}
+.family-story-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.family-story-title{font-size:13px;font-weight:780;color:#205a45}
+.story-speak{min-height:32px;padding:4px 9px;white-space:nowrap;touch-action:manipulation}
+.family-story-text{font-size:16px;line-height:1.7;color:#233f35;margin:0;overflow-wrap:anywhere}
+.story-token{font-weight:750;padding:1px 3px;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.story-verb{background:#e1edfb;color:#194b85}
+.story-noun{background:#ffebc8;color:#765017}
+.story-adj{background:#d8eedb;color:#295739}
+.story-adv{background:#eedff7;color:#664387}
+.story-related{background:#e6ece3;color:#405649;text-decoration:underline;text-underline-offset:2px}
+@media(max-width:440px){.family-story{padding:9px}.family-story-text{font-size:15px;line-height:1.72}.family-story-head{margin-bottom:4px}}

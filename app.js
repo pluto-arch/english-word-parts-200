@@ -188,6 +188,46 @@ function mapDetail(c,n){
  box.append(wordContext(c,n));
  return box;
 }
+// A story is keyed by the explicit family signature so a reorder cannot attach the wrong story.
+const familyStories=window.WORD_FAMILY_STORIES||{};
+function familyStory(c,g){
+ const key=g.map(n=>n.role+':'+n.word).join('|');
+ const sentence=familyStories[c.id]?.[key];
+ if(!sentence)return null;
+ const box=el('section','family-story');
+ box.setAttribute('aria-label','词族串联例句');
+ const heading=el('div','family-story-head');
+ const tag=el('span','family-story-title','串联例句 · In context');heading.append(tag);
+ if('speechSynthesis' in window){
+  const play=el('button','speak story-speak','整段朗读');
+  play.type='button';play.setAttribute('aria-label','朗读 '+g[0].word+' 词族串联例句');
+  play.onclick=()=>sound(sentence);heading.append(play);
+ }
+ const content=english('p','family-story-text','');
+ // Long phrases take priority. Different grammatical uses of the same spelling
+ // are highlighted without attaching a potentially mistaken POS label.
+ const byWord=new Map();
+ for(const n of g){
+  const word=n.word.toLowerCase();
+  if(!byWord.has(word))byWord.set(word,new Set());
+  byWord.get(word).add(roles[n.role][1]);
+ }
+ const terms=[...byWord.keys()].sort((a,b)=>b.length-a.length)
+  .map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ const re=new RegExp('(^|[^A-Za-z0-9])('+terms.join('|')+')(?![A-Za-z0-9])','gi');
+ let cursor=0;
+ for(const match of sentence.matchAll(re)){
+  const start=match.index+match[1].length,end=start+match[2].length;
+  content.append(sentence.slice(cursor,start));
+  const kinds=byWord.get(match[2].toLowerCase());
+  const tone=kinds.size===1?[...kinds][0]:'related';
+  const mark=english('mark','story-token story-'+tone,match[2]);
+  content.append(mark);cursor=end;
+ }
+ content.append(sentence.slice(cursor));
+ box.append(heading,content);return box;
+}
+
 function mapPanel(c,host){
  const groups=families[c.id];if(!groups?.length)return false;
  const wrap=el('section','family-panel');wrap.setAttribute('aria-label','词族思维导图');
@@ -197,7 +237,7 @@ function mapPanel(c,host){
  const header=el('div','family-panel-header');header.append(el('span','family-eyebrow','WORD FAMILY · 词族导图'),el('span','family-count',groups.length+' 组'));
  const groupNav=el('div','family-nav');
  groupNav.setAttribute('role','group');groupNav.setAttribute('aria-label','选择词族');
- const diagram=el('div','family-diagram'),detail=el('div','family-selection');
+ const diagram=el('div','family-diagram'),detail=el('div','family-selection'),story=el('div','family-story-slot');
  detail.setAttribute('aria-live','polite');const all=el('details','family-all');
  const summary=el('summary','','展开本词族全部例句');
  const allBody=el('div','family-all-body');all.append(summary,allBody);
@@ -236,11 +276,12 @@ function mapPanel(c,host){
     }
    });diagram.append(branches);
   }
+  const passage=familyStory(c,g);story.hidden=!passage;story.replaceChildren(...(passage?[passage]:[]));
   allBody.replaceChildren(...g.map(n=>mapDetail(c,n)));all.open=false;
   summary.textContent='展开本词族全部例句（'+g.length+'）';
   renderSelection();
  }
- wrap.append(header,groupNav,diagram,detail,all,original,
+ wrap.append(header,groupNav,diagram,detail,story,all,original,
   el('p','family-note','先学主要词（有常用动词时优先动词），再记名词、形容词、副词及相关表达。连线表示构词或意义联系，不表示每个词都由上一词直接派生或必然产生。'));
  host.append(wrap);renderGroup();return true;
 }
